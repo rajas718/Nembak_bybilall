@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nembak Cewek</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 500px;
+            width: 100%;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-weight: 600;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .button {
+            padding: 18px 35px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            min-width: 140px;
+        }
+
+        .button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .button:hover::before {
+            left: 100%;
+        }
+
+        .yes {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            transform: translateY(0);
+        }
+
+        .yes:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .yes:active {
+            transform: translateY(2px) scale(0.98);
+            box-shadow: 0 2px 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .no {
+            background: linear-gradient(45deg, #f44336, #da190b);
+            color: white;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .no:hover {
+            transform: translateX(calc((var(--move-x, 0) * 50px)));
+            box-shadow: 0 8px 25px rgba(244, 67, 54, 0.4);
+        }
+
+        .no:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 10px rgba(244, 67, 54, 0.3);
+        }
+
+        .heart {
+            display: inline-block;
+            margin-left: 8px;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.3); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.3); }
+            60% { transform: scale(1); }
+            100% { transform: scale(1); }
+        }
+
+        .floating-hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 24px;
+            opacity: 0;
+            animation: float 6s ease-in infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .response {
+            animation: fadeInUp 0.8s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .button {
+                padding: 15px 25px;
+                font-size: 1rem;
+                min-width: 120px;
+            }
+            
+            .buttons-container {
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-hearts" id="hearts"></div>
+    <div class="container">
+        <h1>Mau nggak jadi pacarku? <span class="heart">❤️</span></h1>
+        <div class="buttons-container">
+            <button class="button yes" onclick="showResponse('yes')">Iyah, Mau <span class="heart">❤️</span></button>
+            <button class="button no" id="noButton" onmouseover="moveButton()">Nggak mau 😢</button>
+        </div>
+    </div>
+
+    <script>
+        function showResponse(response) {
+            const container = document.querySelector('.container');
+            if (response === 'yes') {
+                container.innerHTML = `
+                    <div class="response">
+                        <h1>Yay! Senangnya! <span class="heart">❤️</span></h1>
+                        <p>Aku sangat bahagia! 🎉</p>
+                    </div>
+                `;
+                createHearts(20);
+            } else {
+                container.innerHTML = `
+                    <div class="response">
+                        <h1>Oh tidak, semoga lain waktu. 😢</h1>
+                        <p>Tetap teman ya? 🤗</p>
+                    </div>
+                `;
+            }
+        }
+
+        function moveButton() {
+            const noButton = document.getElementById('noButton');
+            const randomX = Math.random() > 0.5 ? 1 : -1;
+            noButton.style.setProperty('--move-x', randomX);
+            
+            // Reset setelah beberapa saat
+            setTimeout(() => {
+                noButton.style.setProperty('--move-x', 0);
+            }, 300);
+        }
+
+        function createHearts(count) {
+            const heartsContainer = document.getElementById('hearts');
+            heartsContainer.innerHTML = '';
+            
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.innerHTML = '😍';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDelay = Math.random() * 2 + 's';
+                heart.style.fontSize = (Math.random() * 20 + 16) + 'px';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        // Buat  mengambang awal
+        createHearts(100);
+        
+
+        // Membuat tombol tidak bergerak saat disentuh untuk perangkat seluler
+        document.getElementById('noButton').addEventListener('touchstart', function(e) {
+            e.preventDefault();
+            moveButton();
+        });
+    </script>
+</body>
+  </html>
